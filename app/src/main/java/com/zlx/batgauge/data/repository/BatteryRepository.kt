@@ -20,8 +20,10 @@ class BatteryRepository(context: Context) {
 
     fun startScanning(): Boolean = scanner.start { incoming ->
         synchronized(devicesByAddress) {
-            val savedName = preferences.getString(incoming.macAddress, null)
-            val device = if (savedName != null) incoming.copy(deviceName = savedName) else incoming
+            // Preserve the original app behavior: use the saved alias, or "未命名"
+            // rather than replacing it with the BLE-advertised local name.
+            val savedName = preferences.getString(incoming.macAddress, "未命名") ?: "未命名"
+            val device = incoming.copy(deviceName = savedName)
             devicesByAddress[device.macAddress] = device
             mutableDevices.value = devicesByAddress.values.toList()
         }
