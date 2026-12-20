@@ -58,7 +58,8 @@ fun BatteryItem(device: BatteryData, onLongClick: () -> Unit) {
         temperatureC = device.temperature / 10
     )
     val advice = BatteryCalculator.advice(batteryProgress, device.current)
-    val adviceColor = Color(advice.colorArgb)
+    // BatteryAdvice stores an Android-style 32-bit ARGB value.
+    val adviceColor = Color(advice.colorArgb.toInt())
 
     Card(
         modifier = Modifier.fillMaxWidth().combinedClickable(
