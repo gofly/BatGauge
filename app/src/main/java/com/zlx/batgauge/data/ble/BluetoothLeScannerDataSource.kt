@@ -7,9 +7,10 @@ import android.bluetooth.le.ScanResult
 import android.bluetooth.le.ScanSettings
 import android.content.Context
 import android.util.Log
+import com.zlx.batgauge.data.BatteryData
 
 /**
- * Owns the Android BLE scanner lifecycle and translates scan results into domain input data.
+ * Owns the Android BLE scanner lifecycle and translates scan results into application data.
  * Call start/stop only while the required Android Bluetooth permissions are granted.
  */
 class BluetoothLeScannerDataSource(context: Context) {
@@ -21,14 +22,14 @@ class BluetoothLeScannerDataSource(context: Context) {
 
     @SuppressLint("MissingPermission")
     @Synchronized
-    fun start(onBatteryData: (com.zlx.batgauge.data.BatteryData) -> Unit): Boolean {
+    fun start(onBatteryData: (BatteryData) -> Unit): Boolean {
         if (activeCallback != null) return true
 
         val scanner = bluetoothManager.adapter?.bluetoothLeScanner ?: return false
         val callback = object : ScanCallback() {
             override fun onScanResult(callbackType: Int, result: ScanResult) {
                 val record = result.scanRecord?.bytes ?: return
-                val address = result.device.address ?: return
+                val address = result.device.address
                 val name = result.scanRecord?.deviceName ?: result.device.name ?: "未命名"
                 val data = BatteryAdvertisementParser.parse(record, address, result.rssi, name)
                     ?: return
@@ -43,18 +44,22 @@ class BluetoothLeScannerDataSource(context: Context) {
             }
         }
 
+        val settings = ScanSettings.Builder()
+            .setScanMode(ScanSettings.SCAN_MODE_LOW_LATENCY)
+            .setCallbackType(ScanSettings.CALLBACK_TYPE_ALL_MATCHES)
+            .build()
+
+        // Publish the callback before starting: Android may report a scan failure quickly.
+        activeCallback = callback
         return try {
-            val settings = ScanSettings.Builder()
-                .setScanMode(ScanSettings.SCAN_MODE_LOW_LATENCY)
-                .setCallbackType(ScanSettings.CALLBACK_TYPE_ALL_MATCHES)
-                .build()
             scanner.startScan(null, settings, callback)
-            activeCallback = callback
             true
         } catch (exception: SecurityException) {
+            activeCallback = null
             Log.e(TAG, "Missing permission while starting BLE scan", exception)
             false
         } catch (exception: IllegalStateException) {
+            activeCallback = null
             Log.e(TAG, "BLE scanner is not available", exception)
             false
         }
