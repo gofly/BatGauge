@@ -3,7 +3,6 @@ package com.zlx.batgauge.ui
 import android.app.Application
 import androidx.lifecycle.AndroidViewModel
 import com.zlx.batgauge.data.repository.BatteryRepository
-import kotlinx.coroutines.flow.StateFlow
 
 class BatteryViewModel(application: Application) : AndroidViewModel(application) {
     private val repository = BatteryRepository(application)
