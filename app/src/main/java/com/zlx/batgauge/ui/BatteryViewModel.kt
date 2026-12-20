@@ -8,6 +8,7 @@ class BatteryViewModel(application: Application) : AndroidViewModel(application)
     private val repository = BatteryRepository(application)
 
     val devices = repository.devices
+    val resetRecords = repository.resetRecords
 
     fun startScanning(): Boolean = repository.startScanning()
 
@@ -15,6 +16,9 @@ class BatteryViewModel(application: Application) : AndroidViewModel(application)
 
     fun renameDevice(macAddress: String, name: String) =
         repository.renameDevice(macAddress, name)
+
+    fun resetEnergyStatistics(macAddress: String): Boolean =
+        repository.resetEnergyStatistics(macAddress)
 
     override fun onCleared() {
         repository.stopScanning()
