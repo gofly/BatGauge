@@ -1,7 +1,6 @@
 package com.zlx.batgauge.data.repository
 
 import android.content.Context
-import android.util.Log
 import androidx.core.content.edit
 import com.zlx.batgauge.data.BatteryData
 import com.zlx.batgauge.data.ble.BluetoothLeScannerDataSource
@@ -43,6 +42,5 @@ class BatteryRepository(context: Context) {
 
     private companion object {
         const val PREFERENCES_NAME = "DeviceNames"
-        const val TAG = "BatteryRepository"
     }
 }
