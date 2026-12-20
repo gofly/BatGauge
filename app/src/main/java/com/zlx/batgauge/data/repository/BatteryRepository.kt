@@ -5,6 +5,7 @@ import androidx.core.content.edit
 import com.zlx.batgauge.data.BatteryData
 import com.zlx.batgauge.data.BatteryResetRecord
 import com.zlx.batgauge.data.ble.BluetoothLeScannerDataSource
+import com.zlx.batgauge.domain.CumulativeEnergy
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -87,15 +88,12 @@ class BatteryRepository(context: Context) {
                 raw
             } else {
                 raw.copy(
-                    chargedEnergyWh = adjustedCounter(raw.chargedEnergyWh, baseline.chargedEnergyWh),
-                    dischargedEnergyWh = adjustedCounter(raw.dischargedEnergyWh, baseline.dischargedEnergyWh)
+                    chargedEnergyWh = CumulativeEnergy.sinceBaseline(raw.chargedEnergyWh, baseline.chargedEnergyWh),
+                    dischargedEnergyWh = CumulativeEnergy.sinceBaseline(raw.dischargedEnergyWh, baseline.dischargedEnergyWh)
                 )
             }
         }
     }
-
-    private fun adjustedCounter(current: Double, baseline: Double): Double =
-        if (current >= baseline) current - baseline else current
 
     private fun persistResetRecords(records: List<BatteryResetRecord>) {
         val json = JSONArray()
