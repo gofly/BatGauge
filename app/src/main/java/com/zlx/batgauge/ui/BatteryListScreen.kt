@@ -3,8 +3,8 @@ package com.zlx.batgauge.ui
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.AlertDialog
@@ -36,7 +36,6 @@ fun BatteryListScreen(
     var selectedDevice by remember { mutableStateOf<BatteryData?>(null) }
     var inputName by remember { mutableStateOf("") }
     var activeAction by remember { mutableStateOf<DeviceAction?>(null) }
-    var showResetConfirmation by remember { mutableStateOf(false) }
 
     Box(modifier = modifier.fillMaxSize()) {
         if (devices.isEmpty()) {
@@ -73,9 +72,8 @@ fun BatteryListScreen(
                         }) { Text("修改名称") }
                     },
                     dismissButton = {
-                        androidx.compose.foundation.layout.Row {
+                        Row {
                             TextButton(onClick = {
-                                showResetConfirmation = true
                                 activeAction = DeviceAction.RESET_STATISTICS
                             }) { Text("重置电量统计") }
                             TextButton(onClick = { selectedDevice = null }) { Text("取消") }
@@ -108,38 +106,28 @@ fun BatteryListScreen(
                     }
                 )
 
-                DeviceAction.RESET_STATISTICS -> if (showResetConfirmation) {
-                    AlertDialog(
-                        onDismissRequest = {
-                            showResetConfirmation = false
+                DeviceAction.RESET_STATISTICS -> AlertDialog(
+                    onDismissRequest = { selectedDevice = null; activeAction = null },
+                    title = { Text("重置电量统计") },
+                    text = {
+                        Text(
+                            "将保存设备当前蓝牙广播中的充电累计值、放电累计值和重置时间。" +
+                                "之后设备卡片将显示从本次重置点开始累计的电量。"
+                        )
+                    },
+                    confirmButton = {
+                        Button(onClick = {
+                            onResetStatistics(device.macAddress)
                             selectedDevice = null
                             activeAction = null
-                        },
-                        title = { Text("重置电量统计") },
-                        text = {
-                            Text(
-                                "将记录当前充电累计 ${"%.2f".format(device.chargedEnergyWh)} Wh、" +
-                                    "放电累计 ${"%.2f".format(device.dischargedEnergyWh)} Wh 和重置时间。" +
-                                    "之后设备卡片将显示从本次重置点开始累计的电量。"
-                            )
-                        },
-                        confirmButton = {
-                            Button(onClick = {
-                                onResetStatistics(device.macAddress)
-                                showResetConfirmation = false
-                                selectedDevice = null
-                                activeAction = null
-                            }) { Text("确认重置") }
-                        },
-                        dismissButton = {
-                            TextButton(onClick = {
-                                showResetConfirmation = false
-                                selectedDevice = null
-                                activeAction = null
-                            }) { Text("取消") }
+                        }) { Text("确认重置") }
+                    },
+                    dismissButton = {
+                        TextButton(onClick = { selectedDevice = null; activeAction = null }) {
+                            Text("取消")
                         }
-                    )
-                }
+                    }
+                )
             }
         }
     }
